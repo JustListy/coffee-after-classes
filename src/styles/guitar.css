@@ -1,0 +1,29 @@
+/* Сцена — фон секции, а не встроенный товарный просмотрщик. */
+.gear.section { position: relative; min-height: max(680px, calc(100svh - var(--header-height))); isolation: isolate; display: flex; align-items: center; overflow: hidden; padding-block: clamp(70px, 10vw, 150px); background: radial-gradient(ellipse at 77% 44%, #35101870, #151215 33%, #080808 72%); border-block: 1px solid #272125; }
+.gear::after { content: ''; position: absolute; z-index: 1; pointer-events: none; inset: 0; background: linear-gradient(90deg,#080808 0%,#080808ee 15%,#08080880 34%,transparent 61%), linear-gradient(0deg,#080808b8,transparent 16%,transparent 92%,#0808088f); }
+.gear-grid { position: relative; z-index: 2; display: block; width: 100%; pointer-events: none; }
+.gear-copy { max-width: min(53vw, 705px); }
+.gear-copy .section-heading h2 { font-size: clamp(66px, 9.7vw, 152px); line-height: .88; text-shadow: 0 1px 24px #0009; }
+.gear-description { max-width: 440px; margin-block: 28px 29px; color: var(--text); }
+.gear-facts { max-width: 410px; border-top: 1px solid #d8d5ce35; }
+.gear .gear-facts div { border-bottom-color: #d8d5ce35; }
+.gear-experience, .gear-stage { position: absolute; inset: 0; min-width: 0; pointer-events: none; }
+.gear-canvas { position: absolute; inset: 0; pointer-events: none; touch-action: pan-y; }
+.gear-interaction { position: absolute; inset: 0 0 0 46%; pointer-events: auto; touch-action: pan-y; cursor: grab; }
+.gear-interaction:active { cursor: grabbing; }
+.gear-interaction:focus-visible { outline-offset: -5px; }
+.gear-photo-backdrop { position: absolute; inset: 0 0 0 30%; overflow: hidden; opacity: .83; }
+.gear-photo-backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: 54% 38%; filter: brightness(.71) contrast(1.15); mask-image: linear-gradient(90deg,transparent,#000 27%,#000 83%,transparent); }
+.gear-fallback-note { position: absolute; bottom: 24px; left: var(--page-pad); color: var(--muted); font: 11px/1.4 var(--mono); }
+@media (max-width: 760px) {
+  .gear.section { min-height: max(700px, calc(100svh - var(--header-height))); align-items: end; padding: 0 0 100px; background: radial-gradient(ellipse at 52% 30%, #35101880, #151215 33%, #080808 73%); }
+  .gear::after { background: linear-gradient(0deg,#080808 3%,#080808ef 25%,#08080880 46%,transparent 69%); }
+  .gear-copy { max-width: 100%; }
+  .gear-copy .section-heading h2 { font-size: clamp(58px, 14.6vw, 104px); }
+  .gear-description { margin-block: 14px 17px; max-width: 330px; font-size: 15px; }
+  .gear .gear-facts div { padding-block: 10px; }
+  .gear-interaction { inset: 0 0 35% 0; }
+  .gear-photo-backdrop { inset: 0 0 27% 0; }
+  .gear-photo-backdrop img { object-fit: contain; object-position: center top; mask-image: linear-gradient(0deg,transparent,#000 20%); }
+  .gear-fallback-note { bottom: 5px; font-size: 9px; }
+}
