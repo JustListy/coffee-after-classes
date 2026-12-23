@@ -509,7 +509,6 @@ body { background: #100f0e var(--toner) repeat 0 0 / 390px; background-blend-mod
   .gear::after { inset: 0 0 auto; height: calc(var(--gear-stage-height) + 30px); background: linear-gradient(0deg,#130f0e 0%,transparent 20%); }
   .gear-interaction { inset: 0; }
   .gear-drag-hint { bottom: 12px; left: 50%; right: auto; transform: translateX(-50%); white-space: nowrap; }
-  .gear-photo-backdrop { inset: 0 0 12% 0; }
   .gear-grid { padding-top: 14px; }
   .gear-copy .section-heading h2 { max-width: min(82%,340px); }
   .gear-description { margin-block: 16px; font-size: 16px; }

@@ -1,8 +1,6 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { GuitarPresentation } from './GuitarPresentation';
-import { gearPhotos, guitarModelPath } from '../data/gear';
-import { asset } from '../data/assets';
+import { guitarModelPath } from '../data/gear';
 import type { EffectQuality } from '../hooks/useAdaptiveQuality';
 import '../styles/guitar.css';
 
@@ -20,7 +18,7 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
   }
 
   render() {
-    return this.state.failed ? <p role="status">Переключаемся на фотографии…</p> : this.props.children;
+    return this.state.failed ? null : this.props.children;
   }
 }
 
@@ -35,19 +33,13 @@ function supportsWebGL() {
   }
 }
 
-function LoadingPreview() {
-  return (
-    <div className="gear-photo-backdrop" role="status">
-      <img src={asset(gearPhotos[0].src)} alt="" loading="lazy" />
-      <span className="gear-fallback-note">Подготовка 3D-презентации…</span>
-    </div>
-  );
-}
-
 export function GuitarExperience({ quality }: { quality: EffectQuality }) {
   const element = useRef<HTMLDivElement>(null);
   const [support, setSupport] = useState<'pending' | 'yes' | 'no'>('pending');
   const [visible, setVisible] = useState(false);
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  const onFailure = useCallback(() => setSupport('no'), []);
 
   useEffect(() => {
     const node = element.current;
@@ -79,15 +71,15 @@ export function GuitarExperience({ quality }: { quality: EffectQuality }) {
     };
   }, []);
 
-  const usePhotos = support !== 'yes';
-
   return (
-    <div className="gear-experience" ref={element}>
-      <GuitarPresentation photos={gearPhotos} backdrop={usePhotos} />
-      {support === 'no' ? <span className="gear-fallback-note" role="status">Фотопрезентация · 3D недоступно</span> : support === 'yes' && (
-        <SceneBoundary onFailure={() => setSupport('no')}>
-          <Suspense fallback={<LoadingPreview />}>
-            <GuitarScene visible={visible} quality={quality} modelPath={guitarModelPath} onFailure={() => setSupport('no')} />
+    <div className="gear-experience" ref={element} data-model-state={support === 'no' ? 'unavailable' : ready ? 'ready' : 'loading'}>
+      {support === 'no' ? (
+        <div className="gear-loading" role="status">3D-модель недоступна в этом браузере</div>
+      ) : !ready && <div className="gear-loading" role="status"><span className="accent-dot" />Загрузка 3D-модели…</div>}
+      {support === 'yes' && (
+        <SceneBoundary onFailure={onFailure}>
+          <Suspense fallback={null}>
+            <GuitarScene visible={visible} ready={ready} quality={quality} modelPath={guitarModelPath} onReady={onReady} onFailure={onFailure} />
           </Suspense>
         </SceneBoundary>
       )}

@@ -1,13 +1,4 @@
-import type { Photograph } from './gallery';
-
-export const gearPhotos: Photograph[] = [
-  { src: 'images/guitar/view-632.jpg', alt: 'Кремовая электрогитара целиком, вид спереди', caption: 'Общий вид' },
-  { src: 'images/guitar/view-633.jpg', alt: 'Голова грифа с чёрными колками и демпфером', caption: 'Гриф и колки' },
-  { src: 'images/guitar/view-634.jpg', alt: 'Задняя сторона кремового корпуса и грифа', caption: 'Обратная сторона' },
-];
-
-// Путь к готовой GLB можно указать здесь после добавления модели в public/models.
-export const guitarModelPath: string | null = null;
+export const guitarModelPath = 'models/coffee-after-classes-guitar-v4-kpp.glb';
 
 export const gearDetails = [
   { id: 'head', title: 'Голова грифа', description: 'Шесть чёрных колков, демпфер и декоративный брелок.', position: [.36, 3.77, .40] as [number, number, number] },

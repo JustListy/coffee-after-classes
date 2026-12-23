@@ -4,18 +4,11 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent, RefObject } from 'react';
 import { Box3, MathUtils, Vector3 } from 'three';
 import type { Group } from 'three';
-import { createGuitar, disposeGuitar } from './createGuitar';
 import { asset } from '../../data/assets';
 import type { EffectQuality } from '../../hooks/useAdaptiveQuality';
 
-function ProceduralGuitar() {
-  const model = useMemo(() => createGuitar(), []);
-  useEffect(() => () => disposeGuitar(model), [model]);
-  return <primitive object={model} dispose={null} />;
-}
-
 function ImportedGuitar({ path }: { path: string }) {
-  const { scene } = useGLTF(asset(path));
+  const { scene } = useGLTF(asset(path), false, false);
   const model = useMemo(() => {
     const object = scene.clone(true);
     const bounds = new Box3().setFromObject(object);
@@ -49,12 +42,14 @@ interface MotionInput {
   touchedAt: number;
 }
 
-function FloatingGuitar({ modelPath, reduced, motion }: {
-  modelPath: string | null;
+function FloatingGuitar({ modelPath, reduced, motion, onReady }: {
+  modelPath: string;
   reduced: boolean;
   motion: RefObject<MotionInput>;
+  onReady: () => void;
 }) {
   const group = useRef<Group>(null);
+  const rendered = useRef(false);
 
   useFrame(({ viewport, size, clock }, delta) => {
     const model = group.current;
@@ -68,17 +63,24 @@ function FloatingGuitar({ modelPath, reduced, motion }: {
     const time = reduced ? 1 : 1 - Math.exp(-4.5 * step);
     const x = viewport.width * (mobile ? .06 : .18);
     const y = viewport.height * (mobile ? .075 : .025) + (reduced ? 0 : input.scroll * .38);
-    const scale = viewport.height / 8.75 * (mobile ? .90 : 1.22);
+    const scale = Math.min(
+      viewport.height / 8.75 * (mobile ? .90 : .98),
+      viewport.width * (mobile ? .94 : .49) / (8.75 * .62),
+    );
     model.position.set(x, MathUtils.lerp(model.position.y, y, time), 0);
     model.scale.setScalar(scale);
     model.rotation.x = MathUtils.lerp(model.rotation.x, input.pitch + (reduced ? 0 : input.hoverY * .07), time);
     model.rotation.y = MathUtils.lerp(model.rotation.y, angle + drift, time);
     model.rotation.z = MathUtils.lerp(model.rotation.z, (mobile ? .30 : .49) + (reduced ? 0 : input.scroll * .08), time);
+    if (!rendered.current) {
+      rendered.current = true;
+      onReady();
+    }
   });
 
   return (
     <group ref={group} rotation={[0, -.25, .49]}>
-      {modelPath ? <ImportedGuitar path={modelPath} /> : <ProceduralGuitar />}
+      <ImportedGuitar path={modelPath} />
     </group>
   );
 }
@@ -100,10 +102,12 @@ const renderQuality = {
   low: { dpr: .85, activeFps: 30, idleFps: 18 },
 };
 
-export default function GuitarScene({ visible, quality, modelPath, onFailure }: {
+export default function GuitarScene({ visible, ready, quality, modelPath, onReady, onFailure }: {
   visible: boolean;
+  ready: boolean;
   quality: EffectQuality;
-  modelPath: string | null;
+  modelPath: string;
+  onReady: () => void;
   onFailure: () => void;
 }) {
   const reduced = useReducedMotion();
@@ -223,12 +227,12 @@ export default function GuitarScene({ visible, quality, modelPath, onFailure }: 
             <Lightformer position={[3, -2, 6]} scale={[1.8, 5]} intensity={.75} color="#ccd1e5" target={[0, 0, 0]} />
           </Environment>
           <Suspense fallback={null}>
-            <FloatingGuitar modelPath={modelPath} reduced={reduced} motion={motion} />
+            <FloatingGuitar modelPath={modelPath} reduced={reduced} motion={motion} onReady={onReady} />
           </Suspense>
           <ContactShadows position={[2.5, -5.8, 0]} scale={9} opacity={.38} blur={3.5} far={3} resolution={128} frames={1} />
         </Canvas>
       </div>
-      <div ref={interaction} className="gear-interaction" data-cursor="DRAG" tabIndex={0} role="group"
+      {ready && <><div ref={interaction} className="gear-interaction" data-cursor="DRAG" tabIndex={0} role="group"
         aria-label="Повернуть 3D-гитару мышью, касанием или клавишами со стрелками. Home — сброс."
         onPointerDown={startDrag} onPointerMove={move} onPointerUp={endDrag}
         onPointerCancel={endDrag} onLostPointerCapture={endDrag}
@@ -249,7 +253,7 @@ export default function GuitarScene({ visible, quality, modelPath, onFailure }: 
           input.touchedAt = performance.now();
           markInteraction();
         }} />
-      <span className="gear-drag-hint" aria-hidden="true">↔ Перетащи, чтобы повернуть</span>
+      <span className="gear-drag-hint" aria-hidden="true">↔ Перетащи, чтобы повернуть</span></>}
     </div>
   );
 }

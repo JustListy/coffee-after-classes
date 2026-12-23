@@ -7,6 +7,7 @@ dist/
 /AGENTS.md
 /PROGRESS.md
 /README.md
+/local-assets/
 .env
 .env.*
 *.pem
@@ -26,7 +27,6 @@ dist/
 !/public/images/gallery/frame-628.jpg
 !/public/images/gallery/frame-629.jpg
 /public/images/guitar/*
-!/public/images/guitar/view-632.jpg
 /public/images/xerox/*
 !/public/images/xerox/hero*.jpg
 !/public/images/xerox/autoportrait*.jpg
