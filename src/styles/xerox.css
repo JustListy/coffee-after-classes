@@ -66,7 +66,9 @@ body { background: #100f0e var(--toner) repeat 0 0 / 390px; background-blend-mod
   position: absolute; pointer-events: none; z-index: -2; width: 24%;
   inset: 3% auto 15% -13%; transform: rotate(8deg);
   mask: var(--paper-edge) 0 0 / 100% 100%;
-  background: #891b25 var(--wear) 0 0 / 380px; background-blend-mode: soft-light;
+  background: linear-gradient(170deg, transparent 36%, #180508c7 72%),
+    #891b25 var(--wear) 0 0 / 380px;
+  background-blend-mode: normal, soft-light;
 }
 .hero-content { padding-block: 48px 100px; }
 .hero-kicker { width: fit-content; color: #e4d6bf; margin-bottom: 16px; background: #171313e8; padding: 8px 10px; transform: rotate(-1.8deg); font-size: 11px; }
@@ -428,7 +430,7 @@ body { background: #100f0e var(--toner) repeat 0 0 / 390px; background-blend-mod
 .demos .section-heading h2 { max-width: 570px; }
 .demo-stamp { margin-top: 4px; }
 .tape-deck { margin-top: 22px; }
-.deck-display h3 { text-transform: none; font-size: clamp(28px,4vw,48px); }
+.deck-display h3 { text-transform: none; font: 400 clamp(32px,4vw,52px)/1.12 var(--ink); letter-spacing: .02em; }
 .deck-display { order: -3; }
 .deck-progress { order: -2; }
 .deck-controls { order: -1; }
@@ -447,7 +449,7 @@ body { background: #100f0e var(--toner) repeat 0 0 / 390px; background-blend-mod
 .tv-error { position: absolute; bottom: 7px; left: 8px; right: 8px; z-index: 4; padding: 5px; color: #fff0dc; background: #321213; font: 12px/1.4 var(--mono); }
 .tv-program { padding: 16px 8px 2px; }
 .tv-program > span { color: var(--accent-text); font: 11px/1.5 var(--mono); }
-.tv-program h3 { font-size: clamp(22px,2.7vw,36px); line-height: 1.25; font-weight: 700; margin-top: 4px; overflow-wrap: anywhere; }
+.tv-program h3 { font: 400 clamp(26px,3vw,40px)/1.25 var(--ink); margin-top: 4px; overflow-wrap: anywhere; }
 .tv-buttons button { min-height: 44px; }
 .gear-drag-hint { position: absolute; right: var(--page-pad); bottom: 28px; color: #e5d8c6; background: #171310bb; font: 11px/1.5 var(--mono); padding: 8px 12px; border-bottom: 1px dashed #9c7964; pointer-events: none; z-index: 2; }
 .footer-end .brand-mark { width: clamp(165px,24vw,335px); }
@@ -527,7 +529,7 @@ body { background: #100f0e var(--toner) repeat 0 0 / 390px; background-blend-mod
   .tv-buttons button svg { width: 19px; height: 19px; }
   .tv-power { font-size: 8px; }
   .tv-program { padding-top: 12px; }
-  .tv-program h3 { font-size: 22px; }
+  .tv-program h3 { font-size: clamp(24px, 6.8vw, 30px); }
 
   .gallery { padding-block: 65px 75px; }
   .gallery-heading { align-items: center; }
@@ -582,15 +584,14 @@ body { background: #100f0e var(--toner) repeat 0 0 / 390px; background-blend-mod
   padding-inline: 10px; background: #321213; color: #fff0dc; font: 12px/1.4 var(--mono);
 }
 
-/* Плакатный набор. Пропуски краски — одна статическая альфа-маска. */
+/* Концы мазков уже в контурах Brush. Маска добавляет только пропуски краски. */
 .lettering, .lettering-echo {
-  font-family: Oswald, sans-serif;
-  font-weight: 700;
-  letter-spacing: .045em;
+  font-family: var(--ink);
+  font-weight: 400;
+  letter-spacing: .012em;
   color: #e9e0cf;
-  stroke-width: .036em;
-  stroke-linejoin: bevel;
+  overflow: visible;
   mask: url('/textures/ink-loss.png') 0 0 / clamp(180px, 29vw, 390px) repeat;
 }
-.lettering text, .lettering-echo text { fill: currentColor; stroke: currentColor; }
+.lettering text, .lettering-echo text { fill: currentColor; }
 .print-red { color: #dc2734; }

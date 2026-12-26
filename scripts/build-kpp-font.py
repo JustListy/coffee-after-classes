@@ -197,14 +197,16 @@ def make_glyph(polygons):
     return data,bounds
 
 
-def build_font():
-    chars=sorted(set(CAPS)|set(LOWER)|{c.lower() for c in CAPS if c.isalpha()}|{' ', '\u00a0'})
-    shapes={c: shape(c) for c in chars if c not in (' ','\u00a0')}
+def build_font(family='KPP Ink', filename='kpp-ink.ttf', draw=shape, alphabet=None):
+    if alphabet is None:
+        alphabet = set(CAPS) | set(LOWER) | {c.lower() for c in CAPS if c.isalpha()}
+    chars=sorted(alphabet | {' ', '\u00a0'})
+    shapes={c: draw(c) for c in chars if c not in (' ','\u00a0')}
     data=b''; offsets=[]; metrics=[]; maxp=0; maxc=0; all_bounds=[]
     for c in [None]+chars:
         polygons,advance=shapes.get(c,([],32))
         if c is None:
-            polygons,advance=shape('?')
+            polygons,advance=draw('?')
         glyph,bounds=make_glyph(polygons)
         offsets.append(len(data)); data+=glyph+bytes(-len(glyph)%4)
         metrics.append((round(advance*7.2),bounds[0])); all_bounds.append(bounds)
@@ -222,7 +224,7 @@ def build_font():
     delta=[(i+1-code)&65535 for i,code in enumerate(codes[:-1])]+[1]
     fmt4=pack('HHHHHHH',4,16+8*seg,0,2*seg,2*power,int(math.log2(power)),2*seg-2*power)+pack('H'*seg,*codes)+pack('H',0)+pack('H'*seg,*codes)+pack('H'*seg,*delta)+bytes(seg*2)
     tables['cmap']=pack('HHHHIHHI',0,2,0,3,20,3,1,20)+fmt4
-    names={1:'KPP Ink',2:'Regular',3:'KPP Ink 1.0',4:'KPP Ink Regular',5:'Version 1.0',6:'KPPInk-Regular',0:'Original lettering for Coffee After Classes',13:'Designed for Coffee After Classes'}
+    names={1:family,2:'Regular',3:family+' 1.0',4:family+' Regular',5:'Version 1.0',6:family.replace(' ','')+'-Regular',0:'Original lettering for Coffee After Classes',13:'Designed for Coffee After Classes'}
     strings=b''; records=[]
     for nid,value in names.items():
         encoded=value.encode('utf-16-be');records.append(pack('6H',3,1,0x409,nid,len(encoded),len(strings)));strings+=encoded
@@ -238,8 +240,8 @@ def build_font():
         padded=table+bytes(-len(table)%4);body+=padded;offset+=len(padded)
     font=bytearray(pack('IHHHH',0x10000,count,16*power,int(math.log2(power)),16*count-16*power)+directory+body)
     font[head_offset+8:head_offset+12]=pack('I',(0xb1b0afba-checksum(bytes(font)))&0xffffffff)
-    (ROOT/'public/fonts/kpp-ink.ttf').write_bytes(font)
-    print(f'KPP Ink: {len(chars)} characters, {len(font)} bytes')
+    (ROOT/'public/fonts'/filename).write_bytes(font)
+    print(f'{family}: {len(chars)} characters, {len(font)} bytes')
     return shapes
 
 
