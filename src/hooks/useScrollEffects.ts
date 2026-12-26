@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 
-export function useScrollEffects() {
+export function useScrollEffects(vhs: boolean) {
+  const signalEnabled = useEffectEvent(() => vhs);
   useEffect(() => {
     const progress = document.querySelector<HTMLElement>('.scroll-progress');
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
@@ -59,7 +60,7 @@ export function useScrollEffects() {
         progress.style.transform = `scaleX(${value})`;
       }
       if (!portrait || scroll > heroTop + heroHeight) return;
-      const transform = reduced.matches ? 'none' :
+      const transform = reduced.matches || !signalEnabled() ? 'none' :
         `translate3d(${pointerX.toFixed(1)}px,${(pointerY + Math.min(Math.max(0, scroll - heroTop) * .025, 19)).toFixed(1)}px,0) scale(1.035)`;
       if (transform !== portraitValue) {
         portraitValue = transform;
@@ -79,7 +80,7 @@ export function useScrollEffects() {
       schedule();
     };
     const movePortrait = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || reduced.matches) return;
+      if (event.pointerType !== 'mouse' || reduced.matches || !signalEnabled()) return;
       pointerX = ((event.clientX - heroLeft) / heroWidth - .5) * 12;
       pointerY = ((event.clientY - heroTop + scrollY) / Math.max(1, heroHeight) - .5) * 8;
       schedule();

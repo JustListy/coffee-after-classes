@@ -12,3 +12,13 @@ export function listenToPlayback(player: Player, pause: () => void) {
   window.addEventListener(eventName, onPlay);
   return () => window.removeEventListener(eventName, onPlay);
 }
+
+export type PlayerHandle = { start: () => void };
+
+export function playbackError(reason: unknown, fallback: string) {
+  if (reason instanceof DOMException) {
+    if (reason.name === 'AbortError') return '';
+    if (reason.name === 'NotAllowedError') return 'Браузер остановил запуск. Нажмите ▶ в плеере.';
+  }
+  return fallback;
+}

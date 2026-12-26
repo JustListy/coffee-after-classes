@@ -38,7 +38,7 @@
 .vhs-static-grain { position: absolute; inset: 0; background: var(--grain) 0 0 / 160px; opacity: .21; pointer-events: none; }
 .analog-signal { display: block; position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
 .analog-signal[data-active="true"] { visibility: visible; }
-.vhs-layer::before { opacity: .12; background: repeating-linear-gradient(0deg,transparent 0 4px,#120a0a80 5px 6px),radial-gradient(ellipse at center,transparent 57%,#13090a8f 100%); }
+.vhs-layer::before { opacity: .12; background: repeating-linear-gradient(0deg,transparent 0 3px,#120a0a78 3px 4px),radial-gradient(ellipse at center,transparent 62%,#13090a8f 100%); }
 .vhs-layer::after { background: linear-gradient(90deg,#8c27333d 0,transparent 1.6%,transparent 98%,#7997a52d); }
 .site-shell[data-motion-paused="true"] .analog-signal { visibility: hidden; }
 .photo-echo, .lettering-echo { display: none; pointer-events: none; }
@@ -49,7 +49,7 @@
 }
 .site-shell[data-vhs="on"] .echo-luma {
   opacity: calc(var(--echo-strength) * .22);
-  clip-path: polygon(0 9%,100% 9%,100% 36%,0 36%,0 51%,100% 51%,100% 78%,0 78%);
+  clip-path: polygon(0 14%,100% 14%,100% 18%,0 18%,0 68%,100% 68%,100% 79%,0 79%);
   transform: translate3d(calc(var(--signal-offset) * 2.4),-3px,0);
 }
 .site-shell[data-vhs="on"] .echo-red {
@@ -105,3 +105,16 @@
   .analog-signal, .site-shell[data-vhs="on"] :is(.photo-echo,.lettering-echo) { display: none !important; }
   .site-shell[data-vhs="on"] :is(.tv-signal-bars,.footer-end-label) { animation: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-shell[data-vhs="on"] .tape-deck[data-visible="true"][data-playing="true"] .deck-power i,
+  .site-shell[data-vhs="on"] .covers[data-in-view="true"] .crt-tv[data-playing="true"] .tv-header span:last-child {
+    animation: signal-lock .32s steps(2,end);
+  }
+  @keyframes signal-lock {
+    0%, 60% { opacity: .52; transform: translateX(-2px); }
+    30%, 100% { opacity: 1; transform: none; }
+  }
+}
+.site-shell[data-page-hidden="true"] * { animation-play-state: paused !important; }
+.site-shell[data-vhs="off"] .hero-photo > img:not(.photo-echo) { transform: none !important; }

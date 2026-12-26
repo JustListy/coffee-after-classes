@@ -16,7 +16,6 @@ export function About() {
         <dl className="artist-facts">
           <div><dt>Инструмент</dt><dd>{artist.instrument}</dd></div>
           <div><dt>Жанр</dt><dd>{artist.genre}</dd></div>
-          <div><dt>Музыкальные ориентиры</dt><dd>{artist.influences}</dd></div>
         </dl>
       </div>
     </section>

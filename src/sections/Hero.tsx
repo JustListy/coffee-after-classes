@@ -1,3 +1,4 @@
+import { listenLabel } from '../data/tracks';
 import { Icon } from '../components/Icon';
 import { BrandMark } from '../components/BrandMark';
 import { Lettering } from '../components/Lettering';
@@ -5,7 +6,7 @@ import { PhotoEcho } from '../components/PhotoEcho';
 import { artist } from '../data/artist';
 import { asset } from '../data/assets';
 
-export function Hero() {
+export function Hero({ onListen, onWatch }: { onListen: () => void; onWatch: () => void }) {
   return (
     <section id="home" className="hero">
       <div className="hero-photo" data-echo>
@@ -20,8 +21,8 @@ export function Hero() {
           <span>{artist.description}</span>
         </div>
         <div className="hero-actions">
-          <a className="button button-primary" data-cursor="PLAY" href="#demos">Слушать grangegaze <Icon name="arrow-up-right" /></a>
-          <a className="button button-outline" data-cursor="WATCH" href="#covers">Смотреть кавер <Icon name="arrow-up-right" /></a>
+          <button type="button" className="button button-primary" data-cursor="PLAY" onClick={onListen}>{listenLabel} <Icon name="arrow-up-right" /></button>
+          <button type="button" className="button button-outline" data-cursor="WATCH" onClick={onWatch}>Смотреть кавер <Icon name="arrow-up-right" /></button>
         </div>
       </div>
       <div className="hero-stamp" aria-hidden="true"><BrandMark /></div>

@@ -81,7 +81,7 @@ export function useAnalogSignal(canvasRef: RefObject<HTMLCanvasElement | null>, 
             if (entry.isIntersecting) visible.add(scope);
             else {
               visible.delete(scope);
-              clearScope(scope);
+              if (lastValues.has(scope)) clearScope(scope);
               if (pointerScope === scope) pointerScope = null;
             }
           }
@@ -119,13 +119,15 @@ export function useAnalogSignal(canvasRef: RefObject<HTMLCanvasElement | null>, 
     const updateScopes = (energy: number) => {
       for (const scope of visible) {
         const echo = Math.max(scope === pointerScope ? pointerEnergy : 0, scrollEnergy * .62);
-        if (energy < .025 && echo < .025) {
+        // Курсор сдвигает только отпечаток под ним, прокрутка — все видимые.
+        const localEnergy = scope === pointerScope ? energy : scrollEnergy;
+        if (localEnergy < .025 && echo < .025) {
           if (lastValues.has(scope)) clearScope(scope);
           continue;
         }
-        const value = energy.toFixed(1);
+        const value = localEnergy.toFixed(1);
         const feedback = echo.toFixed(1);
-        const shift = (signedShift * energy * 6).toFixed(1) + 'px';
+        const shift = signedShift * Math.round(localEnergy * (mobile.matches ? 3 : 5)) + 'px';
         const values = [value, feedback, shift].join('/');
         if (values === lastValues.get(scope)) continue;
         lastValues.set(scope, values);
@@ -156,10 +158,15 @@ export function useAnalogSignal(canvasRef: RefObject<HTMLCanvasElement | null>, 
     const pointer = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse' || blocked()) return;
       const now = performance.now();
+      if (now - pointerTime < 12) return;
       const distance = Math.hypot(event.clientX - pointerX, event.clientY - pointerY);
       const elapsed = now - pointerTime;
       const speed = elapsed < 170 ? Math.min(1, distance / Math.max(elapsed, 12) / 1.8) : 0;
       const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('button, a, input, video, [role="dialog"]')) {
+        pointerTime = 0;
+        return;
+      }
       if (speed > .08 && target?.closest('.hero, [data-echo]')) {
         pointerScope = target.closest<HTMLElement>('.hero, .section');
         pointerEnergy = Math.max(pointerEnergy, speed * .9);
@@ -190,7 +197,7 @@ export function useAnalogSignal(canvasRef: RefObject<HTMLCanvasElement | null>, 
       for (let i = trail.length - 1; i >= 0; i--) {
         if (trail[i].expires <= now) trail.splice(i, 1);
       }
-      const tracking = (now - trackingStart) / 1050;
+      const tracking = (now - trackingStart) / 820;
       const trackingEnergy = tracking >= 0 && tracking < 1 ? Math.sin(tracking * Math.PI) * .65 : 0;
       const disruption = Math.max(energy * .8, trackingEnergy);
       const active = energy > 0 || pointerEnergy > 0 || trail.length > 0 || (tracking >= 0 && tracking < 1);
@@ -227,13 +234,13 @@ export function useAnalogSignal(canvasRef: RefObject<HTMLCanvasElement | null>, 
         context.fillStyle = '#7799a7';
         context.fillRect(0, top - 1, width * .86, 1);
         if (pattern) {
-          context.globalAlpha = .4 * disruption;
+          context.globalAlpha = .28 * disruption;
           context.fillStyle = pattern;
           context.fillRect(0, top, width, bandHeight);
         }
       }
       if (burn && scrollEnergy > .04) {
-        context.globalAlpha = scrollEnergy * .19;
+        context.globalAlpha = scrollEnergy * .14;
         context.fillStyle = burn;
         context.fillRect(0, 0, width * .48, height);
       }

@@ -1,19 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { type Ref, useImperativeHandle, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Track } from '../data/tracks';
 import { asset } from '../data/assets';
 import { BrandMark } from './BrandMark';
-import { claimPlayback, listenToPlayback } from './mediaPlayback';
+import { claimPlayback, listenToPlayback, playbackError, type PlayerHandle } from './mediaPlayback';
 
 const formatTime = (seconds: number) => {
   if (!Number.isFinite(seconds)) return '--:--';
   return `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${Math.floor(seconds % 60).toString().padStart(2, '0')}`;
 };
 
-export function TapeDeck({ tracks }: { tracks: Track[] }) {
+export function TapeDeck({ ref, tracks }: { ref: Ref<PlayerHandle>; tracks: Track[] }) {
   const deck = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLAudioElement>(null);
+  const playButton = useRef<HTMLButtonElement>(null);
   const meter = useRef<HTMLDivElement>(null);
   const reading = useRef<HTMLSpanElement>(null);
   const audioContext = useRef<AudioContext | null>(null);
@@ -98,10 +99,14 @@ export function TapeDeck({ tracks }: { tracks: Track[] }) {
     return () => cancelAnimationFrame(frame);
   }, [playing, visible]);
 
-  const toggle = async () => {
+  const toggle = async (startOnly = false) => {
     const audio = player.current;
     if (!audio || !track) return;
-    if (!audio.paused) { audio.pause(); return; }
+    if (audio.error) audio.load();
+    else if (!audio.paused) {
+      if (!startOnly) audio.pause();
+      return;
+    }
     setError('');
     if (!audioContext.current && typeof AudioContext !== 'undefined') {
       try {
@@ -119,8 +124,19 @@ export function TapeDeck({ tracks }: { tracks: Track[] }) {
     }
     void audioContext.current?.resume().catch(() => {});
     try { await audio.play(); }
-    catch (error) { if (!(error instanceof DOMException && error.name === 'AbortError')) setError('Не удалось воспроизвести запись. Проверьте аудиофайл.'); }
+    catch (reason) {
+      setBuffering(false);
+      setError(playbackError(reason, 'Не удалось загрузить запись. Нажмите PLAY ещё раз.'));
+    }
   };
+
+  useImperativeHandle(ref, () => ({
+    start() {
+      void toggle(true);
+      playButton.current?.focus({ preventScroll: true });
+      controls.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    },
+  }));
 
   const changeTrack = (step: number) => {
     if (tracks.length < 2) return;
@@ -155,13 +171,13 @@ export function TapeDeck({ tracks }: { tracks: Track[] }) {
   return (
     <div className="tape-deck" ref={deck} data-playing={playing} data-visible={visible}>
       {track && <audio ref={player} src={asset(track.src)} preload="none" controlsList="nodownload"
-        onPlay={() => { claimPlayback('demo'); setPlaying(true); setStarted(true); setMiniDismissed(false); }}
+        onPlay={(event) => { if (event.currentTarget.paused) return; claimPlayback('demo'); setPlaying(true); setStarted(true); setMiniDismissed(false); }}
         onPlaying={() => { setPlaying(true); setBuffering(false); }} onPause={() => { setPlaying(false); setBuffering(false); }}
         onWaiting={() => setBuffering(true)} onEnded={() => { setPlaying(false); setBuffering(false); setStarted(false); }}
         onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
         onDurationChange={(event) => setDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : (track.duration ?? 0))}
         onVolumeChange={(event) => { setVolume(event.currentTarget.volume); setMuted(event.currentTarget.muted); }}
-        onError={() => { setPlaying(false); setBuffering(false); setError('Аудиофайл недоступен.'); }} />}
+        onError={() => { setPlaying(false); setBuffering(false); setError('Запись недоступна. Нажмите PLAY ещё раз.'); }} />}
       <div className="deck-header"><div className="deck-name"><BrandMark /><span>CASSETTE / DEMO DECK</span></div><span className="deck-power"><i />{buffering ? 'BUFFER' : playing ? 'PLAY' : track ? 'STOP' : 'NO AUDIO'}</span></div>
       <div className="deck-face">
         <div className="tape-bay">
@@ -179,6 +195,7 @@ export function TapeDeck({ tracks }: { tracks: Track[] }) {
 
         <div className="deck-right">
           <div className="deck-meter-panel">
+            {error && <span className="deck-error" role="alert">{error}</span>}
             <div className="meter-top"><span>PEAK LEVEL</span><span ref={reading}>— dB</span></div>
             <div className="signal-meter" ref={meter} aria-label="Уровень звукового сигнала"><div className="signal-active" /></div>
             <div className="meter-scale"><span>−40</span><span>−20</span><span>−10</span><span>0 dB</span></div>
@@ -192,14 +209,13 @@ export function TapeDeck({ tracks }: { tracks: Track[] }) {
             onChange={(event) => seek(Number(event.target.value))} />
           <div ref={controls} className="deck-controls" role="group" aria-label="Управление демозаписями">
             <button type="button" aria-label="Предыдущая запись" disabled={tracks.length < 2} onClick={() => changeTrack(-1)}><span aria-hidden="true">◀◀</span><span>REW</span></button>
-            <button type="button" data-cursor="PLAY" aria-label={playing ? 'Пауза' : 'Воспроизвести демозапись'} disabled={!track} onClick={() => void toggle()}><span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span><span>{playing ? 'PAUSE' : 'PLAY'}</span></button>
+            <button ref={playButton} type="button" data-cursor="PLAY" aria-label={playing ? 'Пауза' : 'Воспроизвести демозапись'} disabled={!track} onClick={() => void toggle()}><span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span><span>{playing ? 'PAUSE' : 'PLAY'}</span></button>
             <button type="button" aria-label="Следующая запись" disabled={tracks.length < 2} onClick={() => changeTrack(1)}><span aria-hidden="true">▶▶</span><span>FF</span></button>
           </div>
           {track && <div className="deck-volume"><button type="button" className="volume-button" aria-pressed={muted} aria-label={muted ? 'Включить звук' : 'Выключить звук'} onClick={toggleMute}>{muted ? 'MUTE' : 'VOL'}</button><input type="range" min="0" max="1" step=".01" value={muted ? 0 : volume} aria-label="Громкость демозаписи" onChange={(event) => changeVolume(Number(event.target.value))} /><span>{Math.round((muted ? 0 : volume) * 100)}%</span></div>}
         </div>
       </div>
-      <div className="deck-footer"><span>{error || (track ? 'DEMO / AUDIO' : 'Демозаписи пока не опубликованы.')}</span>{track?.download ? <a href={asset(track.download)} download>Скачать WAV ↗</a> : <span>КПП</span>}</div>
-      {error && <span className="sr-only" role="alert">{error}</span>}
+      <div className="deck-footer"><span>{track ? 'DEMO / AUDIO' : 'Демозаписи пока не опубликованы.'}</span>{track?.download ? <a href={asset(track.download)} download>Скачать WAV ↗</a> : <span>КПП</span>}</div>
       {mini && createPortal(<aside className="mini-deck" aria-label="Мини-плеер демозаписей"><button type="button" className="mini-play" aria-label={playing ? 'Пауза мини-плеера' : 'Воспроизвести из мини-плеера'} onClick={() => void toggle()}>{playing ? 'Ⅱ' : '▶'}</button><div className="mini-track"><a href="#demos">{track.title}</a><span>{formatTime(time)} / {formatTime(duration)}</span><input type="range" min="0" max={duration || 1} step=".1" value={Math.min(time, duration)} aria-label="Позиция мини-плеера" onChange={(event) => seek(Number(event.target.value))} /></div><button className="mini-close" aria-label="Закрыть мини-плеер" onClick={() => { player.current?.pause(); setMiniDismissed(true); }}>×</button></aside>, document.body)}
     </div>
   );

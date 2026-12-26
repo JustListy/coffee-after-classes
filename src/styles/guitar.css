@@ -4,9 +4,7 @@
 .gear-grid { position: relative; z-index: 2; display: block; width: 100%; pointer-events: none; }
 .gear-copy { max-width: min(53vw, 705px); }
 .gear-copy .section-heading h2 { font-size: clamp(66px, 9.7vw, 152px); line-height: .88; text-shadow: 0 1px 24px #0009; }
-.gear-description { max-width: 440px; margin-block: 28px 29px; color: var(--text); }
-.gear-facts { max-width: 410px; border-top: 1px solid #d8d5ce35; }
-.gear .gear-facts div { border-bottom-color: #d8d5ce35; }
+.gear-description { max-width: 38ch; font-size: clamp(17px, 1.45vw, 22px); line-height: 1.55; text-wrap: pretty; margin-block: 28px 29px; color: var(--text); }
 .gear-experience, .gear-stage { position: absolute; inset: 0; min-width: 0; pointer-events: none; }
 .gear-canvas { position: absolute; inset: 0; pointer-events: none; touch-action: pan-y; }
 .gear-interaction { position: absolute; inset: 0 0 0 46%; pointer-events: auto; touch-action: pan-y; cursor: grab; }
@@ -19,7 +17,6 @@
   .gear-copy { max-width: 100%; }
   .gear-copy .section-heading h2 { font-size: clamp(58px, 14.6vw, 104px); }
   .gear-description { margin-block: 14px 17px; max-width: 330px; font-size: 15px; }
-  .gear .gear-facts div { padding-block: 10px; }
   .gear-interaction { inset: 0 0 35% 0; }
   .gear-loading { inset: 0; }
 }

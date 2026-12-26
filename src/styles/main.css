@@ -29,8 +29,8 @@
 }
 
 @font-face {
-  font-family: 'KPP Ink';
-  src: url('/fonts/kpp-ink.ttf') format('truetype');
+  font-family: 'KPP Cut';
+  src: url('/fonts/kpp-cut.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -49,7 +49,7 @@
   --cream: #dfd0b0;
   --line: #353535;
   --display: Oswald, Manrope, Arial, sans-serif;
-  --ink: 'KPP Ink', Manrope, Arial, sans-serif;
+  --ink: 'KPP Cut', Manrope, Arial, sans-serif;
   --header-height: 64px;
   --grain: url('/textures/signal-grain.png');
   --mono: 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
@@ -169,7 +169,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .film-break img { height: 100%; object-fit: cover; object-position: center 46%; opacity: .85; }
 .film-break::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #08080888, transparent 25%, transparent 75%, #08080888); }
 
-.color-swatch { display: inline-block; vertical-align: middle; width: 14px; height: 14px; margin-right: 6px; background: var(--cream); border: 1px solid #aa9f8d; }
 
 .gallery { padding-top: var(--section-space); }
 .gallery-heading { display: flex; justify-content: space-between; align-items: end; padding-top: 28px; border-top: 1px solid var(--line); gap: 16px; margin-bottom: 30px; }

@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { type Ref, useImperativeHandle, useEffect, useRef, useState } from 'react';
 import type { Cover } from '../data/covers';
 import { asset } from '../data/assets';
 import { Icon } from './Icon';
-import { claimPlayback, listenToPlayback } from './mediaPlayback';
+import { claimPlayback, listenToPlayback, playbackError, type PlayerHandle } from './mediaPlayback';
 
-export function CoverTV({ covers }: { covers: Cover[] }) {
+export function CoverTV({ ref, covers }: { ref: Ref<PlayerHandle>; covers: Cover[] }) {
   const [index, setIndex] = useState(0);
   const [embedded, setEmbedded] = useState(false);
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState('');
   const screen = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const cover = covers[index];
@@ -24,19 +24,28 @@ export function CoverTV({ covers }: { covers: Cover[] }) {
     setEmbedded(false);
     setStarted(false);
     setPlaying(false);
-    setError(false);
+    setError('');
     setIndex((current) => (current + step + covers.length) % covers.length);
   };
 
   const playLocal = () => {
     const player = video.current;
     if (!player) return;
-    if (error) player.load();
-    setError(false);
+    if (player.error) player.load();
+    else if (!player.paused) return;
+    setError('');
     void player.play().catch((reason: unknown) => {
-      if (!(reason instanceof DOMException && reason.name === 'AbortError')) setError(true);
+      setError(playbackError(reason, 'Не удалось загрузить видео.'));
     });
   };
+
+  useImperativeHandle(ref, () => ({
+    start() {
+      playLocal();
+      screen.current?.focus({ preventScroll: true });
+      screen.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    },
+  }));
 
   const fullscreen = () => {
     const player = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
@@ -56,21 +65,21 @@ export function CoverTV({ covers }: { covers: Cover[] }) {
   };
 
   return (
-    <div className="crt-tv">
+    <div className="crt-tv" data-playing={playing}>
       <div className="tv-header"><span>VIDEO MONITOR / КПП</span><span>{playing ? '▶ PLAY' : 'VHS / STOP'}</span></div>
       <div className="tv-housing">
         <div className="tv-bezel">
-          <div ref={screen} className={`tv-screen ${cover ? 'has-video' : 'no-signal'}`}>
+          <div ref={screen} tabIndex={-1} className={`tv-screen ${cover ? 'has-video' : 'no-signal'}`}>
             {cover?.source.type === 'local' ? (
               <>
                 <video key={cover.source.src} ref={video} src={asset(cover.source.src)} poster={cover.poster ? asset(cover.poster) : undefined}
                   controls={started} controlsList="nodownload" playsInline preload="none" aria-label={cover.title}
                   onContextMenu={(event) => event.preventDefault()}
-                  onPlay={() => { claimPlayback('cover'); setStarted(true); setPlaying(true); setError(false); }}
+                  onPlay={(event) => { if (event.currentTarget.paused) return; claimPlayback('cover'); setStarted(true); setPlaying(true); setError(''); }}
                   onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
-                  onError={() => { setPlaying(false); setError(true); }} />
-                {(!started || error) && <button type="button" className="tv-watch tv-local-watch" data-cursor="WATCH" onClick={playLocal}><span>{error ? 'Повторить воспроизведение' : '▶ Смотреть кавер'}</span></button>}
-                {error && <span className="tv-error" role="alert">Не удалось загрузить видео.</span>}
+                  onError={() => { setPlaying(false); setError('Не удалось загрузить видео.'); }} />
+                {(!started || error) && <button type="button" className="tv-watch tv-local-watch" data-cursor="WATCH" onClick={playLocal}><span>{error ? '▶ Повторить' : '▶ Смотреть кавер'}</span></button>}
+                {error && <span className="tv-error" role="alert">{error}</span>}
               </>
             ) : cover?.source.type === 'youtube' && embedded ? (
               <iframe title={cover.title} src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(cover.source.videoId)}?autoplay=1`}
